@@ -50,4 +50,32 @@ Go to the [actions](https://github.com/momo5502/emulator/actions?query=branch%3A
 
 # Run The Analyzer
 
+## Without Emulation Root Environment
+
+If you want to run the analyzer without creating an emulation root environment, you can do so, on Windows.
+It will use the host filesystem.
+
+The only requirement is to place a registry dump next to the `analyzer.exe`.
+It can be created by running the [grab-registry.bat](https://github.com/momo5502/emulator/blob/main/src/tools/grab-registry.bat) as administrator.
+
+Once that's done, you can run the analyzer like this:
+
+```bash
+analyzer path-to-your.exe
+```
+
+## With Emulation Root Environment
+
+Running on any other platform than windows requires to specify the emulation environment with `-e`.  
+
+You can then place `your.exe` somewhere within the filesystem folder in the emulation environment, e.g. `root/filesystem/c/your.exe`.
+
+You can then run the analyzer like this:
+
+```bash
+analyzer -e path-to-your-emulation-root c:/your.exe
+```
+
+## Options
+
 TODO
