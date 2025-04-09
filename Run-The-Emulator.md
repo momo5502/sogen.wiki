@@ -17,12 +17,11 @@ root
 │ ├─ SYSTEM  
 │ ├─ ...  
 ├─ filesystem  
-│ ├─ C  
-│ │ ├─ Users  
-│ │ │ ├─ EmulatorUsername  
-│ │ │ │ ├─ ...  
-│ │ ├─ Windows/  
-│ │ │ ├─ System32/  
+│ ├─ c  
+│ │ ├─ users  
+│ │ │ ├─ ...
+│ │ ├─ windows  
+│ │ │ ├─ system32   
 │ │ │ │ ├─ ntdll.dll  
 │ │ │ │ ├─ ... 
 ``` 
