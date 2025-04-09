@@ -16,7 +16,7 @@ root
 │ ├─ NTUSER.DAT  
 │ ├─ SYSTEM  
 │ ├─ ...  
-├─ filesystem  
+├─ filesys
 │ ├─ c  
 │ │ ├─ users  
 │ │ │ ├─ ...
@@ -29,7 +29,7 @@ root
 Here is a small description of the structure:
 * api-set.bin
     * Some microsoft technicality, it contains a mapping of the api-ms-*.dlls to their real implementation
-* filesystem
+* filesys
     * Provides the filesystem to the emulator and contains all DLLs and files the emulator needs to access. Names should be all lowercase!
 * registry
     * Provides a snapshot of the registry to the emulator
