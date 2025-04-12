@@ -79,11 +79,11 @@ analyzer -e path-to-your-emulation-root c:/your.exe program-argument-1 program-a
 
 | Option                                 | Effect                                                                                       |
 |----------------------------------------|----------------------------------------------------------------------------------------------|
-| -e                                     | Set emulation environment                                                                    |
 | -d                                     | Wait for a GDB Debugger                                                                      |
 | -s                                     | Don't print anything except the application's stdout                                         |
 | -v                                     | Enable verbose logging                                                                       |
 | -c                                     | Enable concise logging (recommended)                                                         |
+| -e C:\emulation-environment\root\      | Set emulation environment                                                                    |
 | -m some_module.dll                     | Analyze and log activity for given module, can be specified mutliple times                   |
 | -a snapshot.snap                       | Load and resume emulation from snapshot                                                      |
 | -i FunctionToIgnore                    | Ignore given function in the anlysis process                                                 |
