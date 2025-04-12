@@ -60,7 +60,7 @@ It can be created by running the [grab-registry.bat](https://github.com/momo5502
 Once that's done, you can run the analyzer like this:
 
 ```bash
-analyzer path-to-your.exe
+analyzer path-to-your.exe program-argument-1 program-argument-2
 ```
 
 ## With Emulation Root Environment
@@ -72,9 +72,20 @@ You can then place `your.exe` somewhere within the filesystem folder in the emul
 You can then run the analyzer like this:
 
 ```bash
-analyzer -e path-to-your-emulation-root c:/your.exe
+analyzer -e path-to-your-emulation-root c:/your.exe program-argument-1 program-argument-2
 ```
 
 ## Options
 
-TODO
+| Option                                 | Effect                                                                                       |
+|----------------------------------------|----------------------------------------------------------------------------------------------|
+| -e                                     | Set emulation environment                                                                    |
+| -d                                     | Wait for a GDB Debugger                                                                      |
+| -s                                     | Don't print anything except the application's stdout                                         |
+| -v                                     | Enable verbose logging                                                                       |
+| -c                                     | Enable concise logging (recommended)                                                         |
+| -m some_module.dll                     | Analyze and log activity for given module, can be specified mutliple times                   |
+| -a snapshot.snap                       | Load and resume emulation from snapshot                                                      |
+| -i FunctionToIgnore                    | Ignore given function in the anlysis process                                                 |
+| -p C:\emulator\path.exe /host/path.exe | Map a specific file in the emulator onto a different path on the host filesystem             |
+| -r C:\registry\path                    | Specify the path to a registry dump (Windows only, if the emulation environment is not used) |
