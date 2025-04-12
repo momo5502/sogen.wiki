@@ -8,10 +8,9 @@
 # Getting Started
 
 Clone the repository with submodules:
+
 ```bash
-git clone https://github.com/momo5502/emulator.git
-cd emulator
-git submodule update --init --recursive
+git clone --recurse-submodules https://github.com/momo5502/emulator.git
 ```
 
 # Visual Studio 2022 (Windows)
