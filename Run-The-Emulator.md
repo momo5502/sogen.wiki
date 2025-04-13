@@ -83,6 +83,7 @@ analyzer -e path-to-your-emulation-root c:/your.exe program-argument-1 program-a
 | -s                                     | Don't print anything except the application's stdout                                         |
 | -v                                     | Enable verbose logging                                                                       |
 | -c                                     | Enable concise logging (recommended)                                                         |
+| -b                                     | Buffer stdout. Forces the application to write to stdout all at once at the end              |
 | -e C:\emulation-environment\root\      | Set emulation environment                                                                    |
 | -m some_module.dll                     | Analyze and log activity for given module, can be specified mutliple times                   |
 | -a snapshot.snap                       | Load and resume emulation from snapshot                                                      |
