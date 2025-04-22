@@ -10,7 +10,7 @@
 Clone the repository with submodules:
 
 ```bash
-git clone --recurse-submodules https://github.com/momo5502/emulator.git
+git clone --recurse-submodules https://github.com/momo5502/sogen.git
 ```
 
 # Visual Studio 2022 (Windows)
