@@ -36,7 +36,7 @@ Here is a small description of the structure:
 
 ## Create One
 
-It can be created by running the [create-root.bat](https://github.com/momo5502/emulator/blob/main/src/tools/create-root.bat) as administrator.
+It can be created by running the [create-root.bat](https://github.com/momo5502/sogen/blob/main/src/tools/create-root.bat) as administrator.
 
 This will create a registry dump and copy most Windows DLLs into a folder called `root`.
 
@@ -55,7 +55,7 @@ If you want to run the analyzer without creating an emulation root environment, 
 It will use the host filesystem.
 
 The only requirement is to place a registry dump next to the `analyzer.exe`.
-It can be created by running the [grab-registry.bat](https://github.com/momo5502/emulator/blob/main/src/tools/grab-registry.bat) as administrator.
+It can be created by running the [grab-registry.bat](https://github.com/momo5502/sogen/blob/main/src/tools/grab-registry.bat) as administrator.
 
 Once that's done, you can run the analyzer like this:
 
