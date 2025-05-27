@@ -18,11 +18,11 @@ You must have created an emulation root environment See [Emulation Root Environm
 
 The tests need a few environment variables to work:
 
-* `EMULATION_ROOT`
-  * This should point to the folder of the emulation root environment:
-* `EMULATION_SAMPLE`
+* `EMULATOR_ROOT`
+  * This should point to the folder of the emulation root environment
+* `ANALYSIS_SAMPLE`
   * Points to a sample binary that is used for the tests. The CI uses the dump-apiset.exe, so e.g.: `<...>/build/release/artifacts/dump-apiset.exe`
-* `EMULATION_ICICLE`
+* `EMULATOR_ICICLE`
   * This can be set to `1` or `0`, depending on whether the Icicle, or Unicorn emulation backend should be used for the tests
 
 # Running Tests
