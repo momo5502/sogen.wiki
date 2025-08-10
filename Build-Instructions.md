@@ -21,7 +21,7 @@ Run the following commands in an x64 Development Command Prompt:
 cmake --preset=vs2022
 ```
 
-Solution will be generated at `build/vs2022/emulator.sln`
+Solution will be generated at `build/vs2022/sogen.sln`
 
 # Ninja (Linux, macOS, ...)
 
