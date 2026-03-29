@@ -75,6 +75,15 @@ You can then run the analyzer like this:
 analyzer -e path-to-your-emulation-root c:/your.exe program-argument-1 program-argument-2
 ```
 
+## Choosing a backend
+
+By default, Unicorn is used as emulation backend.  
+
+However, icicle-emu can be enabled by setting the `EMULATOR_ICICLE=1` environment variable.  
+
+On Windows, Hyper-V can also by used by setting the `EMULATOR_WHP=1` environment variable.
+
+
 ## Options
 
 | Option                                 | Effect                                                                                       |
