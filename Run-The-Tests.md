@@ -1,39 +1,56 @@
-# Prerequisites
+# Run The Tests
 
-Running the tests is not trivial, as it requires a special setup.
+The project uses CTest, but the test setup is a little more involved than a normal unit-test-only project because the emulator needs sample binaries and an emulation root.
 
-## 1. Build the Code
-You must have built the code for Windows and your host platform.
-See the [Build Instructions](./Build-Instructions) for more details.
+## What gets tested
 
-Building for windows, if it's not your host platform, is required, as the tests need the samples to run.
+The native test suite includes at least two important pieces:
 
-Once you built everything, just copy all the windows files in the `artifacts` folder into the `artifacts` folder of your host platform.
+- `windows-emulator-test`: the core emulator test binary built from `src/windows-emulator-test/`.
+- `analyzer-test`: a Python-driven test in `src/analyzer/test.py` that runs the analyzer against a sample binary.
 
-## 2. Emulation Root Environment
+## Prerequisites
 
-You must have created an emulation root environment See [Emulation Root Environment](./Run-The-Emulator#emulation-root-environment) for more details.
+### 1. Build the code
 
-## 3. Environment Variables
+Build the project for your host platform first. If your host platform is not Windows, also build the Windows artifacts because some tests depend on Windows sample binaries.
 
-The tests need a few environment variables to work:
+If you build Windows artifacts separately for a non-Windows host workflow, copy the needed files from the Windows `artifacts/` directory into the host build's `artifacts/` directory before running the tests.
 
-* `EMULATOR_ROOT`
-  * This should point to the folder of the emulation root environment
-* `ANALYSIS_SAMPLE`
-  * Points to a sample binary that is used for the tests. The CI uses the dump-apiset.exe, so e.g.: `<...>/build/release/artifacts/dump-apiset.exe`
-* `EMULATOR_ICICLE`
-  * This can be set to `1` or `0`, depending on whether the Icicle, or Unicorn emulation backend should be used for the tests
+### 2. Prepare an emulation root
 
-# Running Tests
+Set up an emulation root as described in [Run The Emulator](./Run-The-Emulator#emulation-root-environment). In CI this is provided as `build/<preset>/artifacts/root`.
 
-The project uses CTest for testing. Choose your preferred method:
+### 3. Provide the required environment variables
 
-**Visual Studio:**
-- Build the `RUN_TESTS` target
+The tests expect these environment variables:
 
-**Ninja:**
+- `EMULATOR_ROOT`
+  - Path to the emulation root directory.
+- `ANALYSIS_SAMPLE`
+  - Path to a sample binary used by the analyzer tests. CI uses `build/<preset>/artifacts/test-sample.exe`.
+- `EMULATOR_ICICLE`
+  - Set to `1` or `0` to choose the icicle or Unicorn backend for the test run.
+
+On Windows you can also set `EMULATOR_WHP=1` for WHP-based runs when that backend is available.
+
+## Running the suite
+
+From a Ninja build directory:
+
 ```bash
-cd build/release  # or build/debug
-ctest
+cd build/release
+ctest --verbose -j
 ```
+
+You can substitute `build/debug` if you built the debug workflow preset instead.
+
+### Visual Studio
+
+Build the `RUN_TESTS` target, or run `ctest --verbose -j` from the generated build directory after building the binaries.
+
+## Notes
+
+- `windows-emulator-test` is run through `gtest-parallel` in the CMake test registration.
+- `analyzer-test` is launched from the analyzer output directory and reads `EMULATOR_ROOT` and `ANALYSIS_SAMPLE` from the environment.
+- CI smoke tests also run standalone analyzer invocations against `c:/test-sample.exe` inside the prepared root.

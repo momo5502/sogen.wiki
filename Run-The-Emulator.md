@@ -1,101 +1,149 @@
+# Run The Emulator
 
-# Emulation Root Environment
+This page focuses on the `analyzer` frontend, which is the primary way to execute a program under Sogen.
 
-The emulation root environment is a folder that contains all the data necessary for the emulator to run.
+## Run modes
 
-It is usually only required on non-windows platforms.
+The analyzer supports three input modes:
 
-## Structure
+- Run an application directly.
+- Resume from a snapshot with `-a` / `--snapshot`.
+- Load a minidump with `--minidump`.
 
-It looks like this:
+General form:
 
+```bash
+analyzer [options] [application] [args...]
 ```
-root  
-├─ api-set.bin  
-├─ registry  
-│ ├─ NTUSER.DAT  
-│ ├─ SYSTEM  
-│ ├─ ...  
-├─ filesys
-│ ├─ c  
-│ │ ├─ users  
-│ │ │ ├─ ...
-│ │ ├─ windows  
-│ │ │ ├─ system32   
-│ │ │ │ ├─ ntdll.dll  
-│ │ │ │ ├─ ... 
-``` 
 
-Here is a small description of the structure:
-* api-set.bin
-    * Some microsoft technicality, it contains a mapping of the api-ms-*.dlls to their real implementation
-* filesys
-    * Provides the filesystem to the emulator and contains all DLLs and files the emulator needs to access. Names should be all lowercase!
-* registry
-    * Provides a snapshot of the registry to the emulator
+## Emulation root environment
 
-## Create One
+The emulation root is a folder containing the data the emulator needs when it cannot rely on the host Windows installation directly. It is usually required on non-Windows hosts.
 
-It can be created by running the [create-root.bat](https://github.com/momo5502/sogen/blob/main/src/tools/create-root.bat) as administrator.
+### Structure
 
-This will create a registry dump and copy most Windows DLLs into a folder called `root`.
+```text
+root
+├─ api-set.bin
+├─ registry
+│  ├─ NTUSER.DAT
+│  ├─ SYSTEM
+│  └─ ...
+└─ filesys
+   └─ c
+      ├─ users
+      └─ windows
+         └─ system32
+            ├─ ntdll.dll
+            └─ ...
+```
 
-After that, you still need to run the `dump-apiset.exe` that is built with the source and copy the `api-set.bin` into the `root` folder.
+### What each part is for
 
-## Download One
+- `api-set.bin`: API-set mapping data used to resolve `api-ms-*` DLL names.
+- `registry/`: a registry snapshot used by the emulator.
+- `filesys/`: the emulated filesystem. File and directory names should be lowercase.
 
-The simplest way is to just grab one from the GitHub actions:  
-Go to the [actions](https://github.com/momo5502/emulator/actions?query=branch%3Amain), select the latest one and download one of the artifacts with the name `Windows 20** Emulation Root`.
+### Create one
 
-# Run The Analyzer
+You can create an emulation root on Windows by running [`create-root.bat`](https://github.com/momo5502/sogen/blob/main/src/tools/create-root.bat) as administrator. After that, run `dump-apiset.exe` and copy the resulting `api-set.bin` into the `root` directory.
 
-## Without Emulation Root Environment
+### Download one
 
-If you want to run the analyzer without creating an emulation root environment, you can do so, on Windows.
-It will use the host filesystem.
+If you do not want to create one yourself, download a prebuilt root artifact from the project's GitHub Actions artifacts.
 
-The only requirement is to place a registry dump next to the `analyzer.exe`.
-It can be created by running the [grab-registry.bat](https://github.com/momo5502/sogen/blob/main/src/tools/grab-registry.bat) as administrator.
+## Running the analyzer
 
-Once that's done, you can run the analyzer like this:
+### On Windows without an emulation root
+
+On Windows, the analyzer can use the host filesystem. The only required extra input is a registry dump placed next to `analyzer.exe`. You can create that dump with [`grab-registry.bat`](https://github.com/momo5502/sogen/blob/main/src/tools/grab-registry.bat).
 
 ```bash
 analyzer path-to-your.exe program-argument-1 program-argument-2
 ```
 
-## With Emulation Root Environment
+### With an emulation root
 
-Running on any other platform than windows requires to specify the emulation environment with `-e`.  
-
-You can then place `your.exe` somewhere within the filesystem folder in the emulation environment, e.g. `root/filesystem/c/your.exe`.
-
-You can then run the analyzer like this:
+When you use `-e`, place the target somewhere under `root/filesys/`. For example, `root/filesys/c/your.exe` becomes `c:/your.exe` inside the emulator.
 
 ```bash
-analyzer -e path-to-your-emulation-root c:/your.exe program-argument-1 program-argument-2
+analyzer -e path-to-your-root c:/your.exe program-argument-1 program-argument-2
 ```
 
-## Choosing a backend
+### From a snapshot
 
-By default, Unicorn is used as emulation backend.  
+```bash
+analyzer -a snapshot.snap
+```
 
-However, icicle-emu can be enabled by setting the `EMULATOR_ICICLE=1` environment variable.  
+### From a minidump
 
-On Windows, Hyper-V can also by used by setting the `EMULATOR_WHP=1` environment variable.
+```bash
+analyzer --minidump crash.dmp
+```
 
+## Backend selection
 
-## Options
+Runtime backend selection is driven by environment variables:
 
-| Option                                 | Effect                                                                                       |
-|----------------------------------------|----------------------------------------------------------------------------------------------|
-| -d                                     | Wait for a GDB Debugger                                                                      |
-| -s                                     | Don't print anything except the application's stdout                                         |
-| -v                                     | Enable verbose logging                                                                       |
-| -c                                     | Enable concise logging (recommended)                                                         |
-| -b                                     | Buffer stdout. Forces the application to write to stdout all at once at the end              |
-| -e C:\emulation-environment\root\      | Set emulation environment                                                                    |
-| -m some_module.dll                     | Analyze and log activity for given module, can be specified mutliple times                   |
-| -a snapshot.snap                       | Load and resume emulation from snapshot                                                      |
-| -i FunctionToIgnore                    | Ignore given function in the anlysis process                                                 |
-| -p C:\emulator\path.exe /host/path.exe | Map a specific file in the emulator onto a different path on the host filesystem             |
-| -r C:\registry\path                    | Specify the path to a registry dump (Windows only, if the emulation environment is not used) |
+- Default: Unicorn.
+- `EMULATOR_ICICLE=1`: use icicle when Rust-backed code is enabled in the build.
+- `EMULATOR_WHP=1`: on supported 64-bit Windows builds, prefer the Windows Hypervisor Platform backend.
+
+Selection precedence is: WHP first when available and enabled, then icicle when enabled, otherwise Unicorn.
+
+Current caveat: the icicle backend does not support the WOW64 cross-architecture case yet, so x64-to-x86 transitions are not a supported way to run WOW64 programs there.
+
+## Debugging
+
+- `-d` / `--debug` enables GDB remote debugging mode.
+- `--bind <ip>` changes the listen address in debug mode.
+- `--port <port>` changes the listen port in debug mode.
+- `--bind` and `--port` require `-d`.
+
+## Common analyzer options
+
+### Logging and output
+
+| Option | Effect |
+|--------|--------|
+| `-s`, `--silent` | Only print the application's stdout. |
+| `-v`, `--verbose` | Enable verbose logging. |
+| `-c`, `--concise` | Suppress most logging until the application code runs. |
+| `-b`, `--buffer` | Buffer stdout and flush it at the end. |
+| `--report <path>` | Write machine-readable analysis events to a file. |
+| `--report-format <format>` | Select the report format. The current implementation supports `jsonl`. |
+| `-t`, `--tenet-trace` | Enable Tenet tracing output. |
+
+### What to watch
+
+| Option | Effect |
+|--------|--------|
+| `-m`, `--module <module>` | Track activity for one or more modules. |
+| `-i`, `--ignore <funcs>` | Comma-separated list of functions to ignore. |
+| `-x`, `--exec` | Log reads and writes to executable memory. |
+| `-f`, `--foreign` | Log access to memory owned by other modules. |
+| `-fx`, `--first-exec` | Print first executions of sections. |
+| `-is`, `--inst-summary` | Print a summary of executed instructions for the analyzed modules. |
+| `-ss`, `--skip-syscalls` | Skip logging of regular syscalls. |
+
+### Inputs and environment
+
+| Option | Effect |
+|--------|--------|
+| `-e`, `--emulation <path>` | Set the emulation root path. |
+| `-a`, `--snapshot <path>` | Load a snapshot. |
+| `--minidump <path>` | Load a minidump. |
+| `-p`, `--path <src> <dst>` | Map a Windows path in the emulator to a host path. |
+| `-r`, `--registry <path>` | Set the registry path when not using an emulation root. |
+| `--env <var> <value>` | Inject an environment variable into the emulated process. |
+| `-rep`, `--reproducible` | Stub clocks and similar mechanisms to make runs more reproducible. |
+
+## Examples
+
+```bash
+analyzer -v -e path/to/root c:/test-sample.exe
+analyzer --report run.jsonl -e path/to/root c:/test-sample.exe
+analyzer -d --bind 127.0.0.1 --port 28960 -e path/to/root c:/test-sample.exe
+analyzer -e path/to/root -p c:/analysis-sample.exe /host/path/sample.exe c:/analysis-sample.exe
+```
