@@ -50,7 +50,7 @@ You can create an emulation root on Windows by running [`create-root.bat`](https
 
 ### Download one
 
-If you do not want to create one yourself, download a prebuilt root artifact from the project's GitHub Actions artifacts.
+If you do not want to create one yourself, download a prebuilt root artifact from the project's GitHub Actions artifacts or from here: https://sogen.dev/root.zip
 
 ## Running the analyzer
 
